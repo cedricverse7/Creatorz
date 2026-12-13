@@ -157,8 +157,8 @@ const creators = [
   {
     id: "cedoche",
     name: "Cedoche",
-    description: "YouTube creator focused on Minecraft since 2015",
-    image: "cedoche.jpg",
+    description: "YouTube Minecraft depuis 2015",
+    image: "https://raw.githubusercontent.com/cedricverse7/Creatorz/main/cedoche.jpg",
     rating: 0,
     links: {
       youtube: "https://www.youtube.com/@cedoche1688",
@@ -444,10 +444,7 @@ document.getElementById("ratingFilters").innerHTML = [1,2,3,4,5]
 
 document.querySelectorAll("[name=platform],[name=rating]").forEach(input => input.addEventListener("change", renderCards));
 
-/* ============================================================
-   CANCELLATION FORM
-   Only the subscription email address is required.
-   ============================================================ */
+
 
 const cancellationOverlay = document.getElementById("cancellationOverlay");
 const cancellationForm = document.getElementById("cancellationForm");
@@ -487,7 +484,6 @@ cancellationOverlay.addEventListener("click", event => {
   if (event.target === cancellationOverlay) closeCancellation();
 });
 
-// Step 1: collect and display the request summary.
 cancellationForm.addEventListener("submit", event => {
   event.preventDefault();
 
@@ -513,13 +509,11 @@ cancellationForm.addEventListener("submit", event => {
   cancelReview.hidden = false;
 });
 
-// Step 2: return to the form.
 document.getElementById("cancelBack").addEventListener("click", () => {
   cancelReview.hidden = true;
   cancellationForm.hidden = false;
 });
 
-// Step 3: send the cancellation request to the Cloudflare Worker.
 document.getElementById("cancelConfirm").addEventListener("click", async () => {
   const button = document.getElementById("cancelConfirm");
   const status = document.getElementById("cancelSubmitStatus");
