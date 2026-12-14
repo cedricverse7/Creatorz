@@ -147,12 +147,6 @@ footer{padding:28px 18px;text-align:center;color:var(--muted);font-size:12px;bor
 </div>
 
 <script>
-/* ============================================================
-   CREATORZ — CREATOR DATABASE
-  
-   Database à copier
-   ============================================================ */
-
 const creators = [
   {
     id: "cedoche",
@@ -169,7 +163,6 @@ const creators = [
     }
   },
 
-  // Ajouter les membre en dessous de cette lignes.
 ];
 
 const REVIEWS_API = "https://creatorz-reviews-api.contact-wrnrt.workers.dev";
@@ -201,6 +194,22 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 const validCreators = creators.filter(c => c && c.id && c.name);
+
+async function refreshCreatorRatings() {
+  await Promise.all(validCreators.map(async creator => {
+    try {
+      const response = await fetch(`${REVIEWS_API}/reviews?creator=${encodeURIComponent(creator.id)}`);
+      if (!response.ok) return;
+
+      const data = await response.json();
+      creator.rating = Number(data.average) || 0;
+    } catch (error) {
+      console.error(`Could not load rating for ${creator.name}:`, error);
+    }
+  }));
+
+  renderCards();
+}
 
 function platformDots(links = {}, asLinks = false) {
   return Object.entries(platformInfo)
@@ -322,8 +331,15 @@ async function loadReviews(creatorId) {
     }
 
     const average = Number(data.average || 0);
+    const creator = validCreators.find(c => c.id === creatorId);
+
+    if (creator) {
+      creator.rating = average;
+      renderCards();
+    }
+
     const ratingElement = document.getElementById("liveProfileRating");
-    if (ratingElement) {
+    if (ratingElement && currentOpenCreator?.id === creatorId) {
       ratingElement.innerHTML = average
         ? `${average.toFixed(1)} <span class="star">★</span> <span style="color:#898390;font-weight:500">(${data.reviews.length} reviews)</span>`
         : "Not rated";
@@ -444,8 +460,6 @@ document.getElementById("ratingFilters").innerHTML = [1,2,3,4,5]
 
 document.querySelectorAll("[name=platform],[name=rating]").forEach(input => input.addEventListener("change", renderCards));
 
-
-
 const cancellationOverlay = document.getElementById("cancellationOverlay");
 const cancellationForm = document.getElementById("cancellationForm");
 const cancelReview = document.getElementById("cancelReview");
@@ -554,6 +568,7 @@ document.getElementById("cancelConfirm").addEventListener("click", async () => {
 });
 
 renderCards();
+refreshCreatorRatings();
 </script>
 </body>
 </html>
